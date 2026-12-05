@@ -446,7 +446,7 @@ const byId = id => products.find(p=>p.id===id);
 let sampleFn=null, sheetMode=null;
 let pet = local.get("pet", {type:"perro",breed:"",weight:"",chest:"",neck:""});
 let assist = {forId:null, q:"", busy:false, result:null, err:"", ctl:null};
-let tab="home", filterPet="todos", filterCat=null, query="";
+let tab="home", filterPet="todos", filterCat=null, query="", homeFilter="all";
 const view = document.getElementById("view");
 const $ = s => document.querySelector(s);
 
@@ -484,8 +484,16 @@ function catalogNote(){
   return "";
 }
 
+// Favorite Picks filter: All / Dogs / Cats / Accessories
+const HOME_FILTERS=[["all","All"],["perro","Dogs"],["gato","Cats"],["acc","Accessories"]];
+function picksHTML(){
+  const note=catalogNote(); if(note) return note;
+  const f=homeFilter;
+  const list=visible().filter(p=>f==="all"||(f==="acc"?p.cat==="accesorios":(p.pet===f||p.pet==="ambos")&&p.cat!=="accesorios"));
+  const feat=list.filter(p=>p.featured).concat(list.filter(p=>!p.featured)).slice(0,4);
+  return feat.length?`<div class="grid">${feat.map(card).join("")}</div>`:`<div class="empty"><svg><use href="#paw"/></svg>Nothing here yet.</div>`;
+}
 function renderHome(){
-  const feat = visible().filter(p=>p.featured).concat(visible().filter(p=>!p.featured)).slice(0,4);
   view.innerHTML = `<div class="screen">
     <section class="hero">
       <img src="${IMG.hero}" alt="A Labrador in a grey harness next to a tabby cat">
@@ -502,7 +510,8 @@ function renderHome(){
     <section class="sec"><button class="assist-card" data-tabgo="fit"><span class="ic"><svg><use href="#paw"/></svg></span><span><b>Find your perfect fit</b><small>Match your pet’s measurements to each manufacturer’s size guide.</small></span><span class="go">›</span></button></section>
     <section class="sec">
       <div class="sec-head"><h2>Our Favorite Picks</h2><button class="link" data-tabgo="shop">View All</button></div>
-      ${catalogNote() || `<div class="grid">${feat.map(card).join("")}</div>`}
+      ${visible().length?`<div class="chips" role="tablist" aria-label="Filter picks">${HOME_FILTERS.map(([k,l])=>`<button class="chip ${homeFilter===k?"on":""}" role="tab" aria-selected="${homeFilter===k}" data-homef="${k}">${l}</button>`).join("")}</div>`:""}
+      <div id="picks">${picksHTML()}</div>
     </section>
   </div>`;
 }
@@ -1252,7 +1261,7 @@ addEventListener("resize",wireCats);
 function go(t){ tab=t; render(); scrollTo({top:0}); }
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-fav],[data-quick],[data-open],[data-tab],[data-tabgo],[data-go],[data-cat],[data-filtercat],[data-pet],[data-clearcat],[data-inc],[data-dec],[data-opt],[data-sq],[data-edit],[data-newprod],[data-delask],[data-delno],[data-delyes],[data-rmphoto],[data-logoreset],[data-exask],[data-exno],[data-exyes],[data-impyes],[data-assist],[data-ptype],[data-addpick],#addCart,#scrim,#topCart,#checkout");
+  const t = e.target.closest("[data-fav],[data-quick],[data-open],[data-tab],[data-tabgo],[data-go],[data-cat],[data-filtercat],[data-pet],[data-clearcat],[data-inc],[data-dec],[data-opt],[data-sq],[data-edit],[data-newprod],[data-delask],[data-delno],[data-delyes],[data-rmphoto],[data-logoreset],[data-exask],[data-exno],[data-exyes],[data-impyes],[data-assist],[data-ptype],[data-addpick],[data-homef],#addCart,#scrim,#topCart,#checkout");
   if (!t) return;
   const d=t.dataset;
   if (d.fav){ e.stopPropagation(); favs.has(d.fav)?favs.delete(d.fav):favs.add(d.fav); save(); toast(favs.has(d.fav)?"Saved to favorites":"Removed from favorites"); return render(); }
@@ -1271,6 +1280,7 @@ document.addEventListener("click", async e => {
   if (d.assist!==undefined) return openAssistant(d.assist||null);
   if (d.ptype){ readAssistForm(); pet.type=d.ptype; return drawAssistant(); }
   if (d.addpick){ const [id,opt]=JSON.parse(d.addpick); return addToCart(id,opt,1); }
+  if (d.homef){ homeFilter=d.homef; document.querySelectorAll("[data-homef]").forEach(b=>{ const on=b.dataset.homef===homeFilter; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); }); $("#picks").innerHTML=picksHTML(); return; }
   if (d.open) return openSheet(d.open);
   if (d.tab) return go(d.tab);
   if (d.tabgo) return go(d.tabgo);
