@@ -1319,11 +1319,33 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- public web version: catalog from catalog.json ----------
+// Live catalog: read active products straight from Shopify (Storefront API, public read-only token),
+// so prices, stock, photos and new products match the web shop. catalog.json is the fallback.
+const SF_URL="https://mgpr7u-ew.myshopify.com/api/2026-10/graphql.json", SF_TOKEN="e0d224715237d47e21a59408db4bac7f";
+function sfQuery(withQty){ return `{products(first:100){nodes{handle title productType description featuredImage{url} variants(first:30){nodes{id title availableForSale price{amount}${withQty?" quantityAvailable":""} image{url}}}}}}`; }
+async function sfFetch(withQty){
+  const r=await fetch(SF_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Shopify-Storefront-Access-Token":SF_TOKEN},body:JSON.stringify({query:sfQuery(withQty)})});
+  if(!r.ok) throw 0; const j=await r.json(); if(j.errors||!j.data) throw j.errors||0; return j.data.products.nodes;
+}
+function sfCat(t){ t=t.toLowerCase();
+  if(/toy/.test(t)) return "juguetes"; if(/bed|cushion|basket/.test(t)) return "camas";
+  if(/tree|litter/.test(t)) return "gatos";
+  if(/walk|leash|lead|harness|collar|carrier|bike|stroller|coat|drying/.test(t)) return "paseo";
+  return "accesorios"; }
+function sfPet(t){ t=t.toLowerCase(); const c=/\bcats?\b|kitten/.test(t), d=/\bdogs?\b|pupp/.test(t); return c&&d?"ambos":c?"gato":d?"perro":"ambos"; }
+function sfMap(nodes){ const out=[]; let n=0;
+  for(const p of nodes){ const vs=(p.variants&&p.variants.nodes)||[]; const multi=vs.length>1;
+    for(const v of vs){ const vid=(v.id.match(/\d+$/)||[""])[0]; if(!vid) continue;
+      const q=typeof v.quantityAvailable==="number"?Math.max(0,v.quantityAvailable):(v.availableForSale?99:0);
+      out.push({id:p.handle+(multi?"-"+vid:""), name:p.title+(multi?" – "+v.title:""), price:Math.round(parseFloat(v.price.amount)*100)/100,
+        stock:v.availableForSale?q||99:0, cat:sfCat(p.productType+" "+p.title), pet:sfPet(p.productType+" "+p.title), desc:p.description||"",
+        opts:[], tag:"", active:true, featured:false, imageUrl:(multi&&v.image&&v.image.url)||(p.featuredImage&&p.featuredImage.url)||"",
+        shopifyVariantId:vid, createdAt:++n}); } }
+  return out; }
+function showCatalog(list){ products=list.map(x=>({...x,cat:catId(x.cat)})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); dbState="ready"; checkCart(true); renderLogo(); render(); }
 function loadStaticCatalog(){
-  fetch("catalog.json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
-    products=(j.products||[]).map(x=>({...x,cat:catId(x.cat)})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-    dbState="ready"; checkCart(true); renderLogo(); render();
-  }).catch(()=>{ dbState="error"; render(); });
+  const fallback=()=>fetch("catalog.json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>showCatalog(j.products||[])).catch(()=>{ dbState="error"; render(); });
+  sfFetch(true).catch(()=>sfFetch(false)).then(nodes=>{ const list=sfMap(nodes); if(!list.length) throw 0; showCatalog(list); }).catch(fallback);
 }
 if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 (function(){
