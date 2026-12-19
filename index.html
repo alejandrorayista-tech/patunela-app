@@ -421,8 +421,8 @@ const hash = s => [...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const blob = id => /^[A-Za-z0-9_-]+$/.test(id||"") ? "/_blob/"+id : "";
 const iconOf = p => ICON[p.icon] ? p.icon : (CATS.find(c=>c.id===catId(p.cat))?.icon || "bone");
 function thumb(p, extra=""){
-  const src = blob(p.imageId);
-  const inner = src ? `<img src="${src}" alt="">` :
+  const src = p.imageUrl || blob(p.imageId);
+  const inner = src ? `<img src="${src}" alt="" loading="lazy">` :
     `<svg viewBox="0 0 64 64" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[iconOf(p)]}</svg>`;
   return `<div class="thumb" style="background:${TINTS[hash(p.id)%TINTS.length]}">${inner}${extra}</div>`;
 }
@@ -1178,7 +1178,7 @@ function checkoutBlock(lines,nbad){
   const off=`<button class="pill wide" id="checkout" disabled style="opacity:.5">Checkout</button>`;
   if(nbad||!lines.length) return off;
   const ck=checkoutLink(lines), own=canManage?`<p class="fine">Owner: checkout works once the online store is open and these products are active in Shopify.</p>`:"";
-  if(ck.url) return `<a class="pill wide" id="checkoutLink" style="display:block;text-decoration:none" href="${esc(ck.url)}" target="_blank" rel="noopener">Checkout on patunela.com</a><p class="fine">Payment, shipping and order confirmation happen securely on patunela.com.</p>${own}`;
+  if(ck.url) return `<a class="pill wide" id="checkoutLink" style="display:block;text-decoration:none" href="${esc(ck.url)}" target="_blank" rel="noopener">Checkout on patunela.com</a><p class="fine">Free shipping in the Netherlands from €55. Payment, shipping and order confirmation happen securely on patunela.com.</p>${own}`;
   const n=ck.missing.length;
   return off+`<p class="fine" role="status">Online checkout isn’t available yet for ${n===lines.length?"these items":n+" item"+(n===1?"":"s")+" in your cart"}.</p>${canManage?`<p class="fine">Owner: ${n===1?"this product has":"these products have"} no Shopify variant ID yet. Import a Shopify CSV that includes a “Variant ID” column.</p>`:""}`;
 }
