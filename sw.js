@@ -1,7 +1,7 @@
 // Patunela App service worker: installable, opens without a connection, fresh catalog when online.
 // Bump CACHE when any file changes.
-const CACHE = "patunela-app-v6";
-const SHELL = ["./", "./index.html", "./catalog.json", "./manifest.webmanifest",
+const CACHE = "patunela-app-v7";
+const SHELL = ["./", "./index.html", "./catalog.json", "./stories.json", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
