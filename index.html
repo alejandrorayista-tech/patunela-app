@@ -12,6 +12,7 @@
 <style>
 /* Public web version: the AI size assistant needs Claude, so it is hidden here. */
 [data-assist]{display:none!important}
+.topr{display:flex;align-items:center;gap:6px}.langsw{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface)}.langsw button{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted)}.langsw button.on{background:var(--ink);color:var(--on-ink)}
 #pwaBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#1F3B35;color:#F6F4EE;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18);font:14px/1.35 Inter,system-ui,sans-serif}
 #pwaBar[hidden]{display:none!important}
 #pwaBar span{flex:1}
@@ -253,10 +254,11 @@ img{display:block}
 <div class="app" id="app">
   <header class="top wrap">
     <div class="logo" id="logo"></div>
+    <div class="topr"><div class="langsw" id="langSw"><button data-lang="nl" aria-label="Nederlands">NL</button><button data-lang="en" aria-label="English">EN</button></div>
     <button class="icon-btn" id="topCart" aria-label="View cart">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
       <span class="badge" id="topBadge" hidden>0</span>
-    </button>
+    </button></div>
   </header>
   <main id="view" class="wrap"></main>
 </div>
@@ -1339,6 +1341,195 @@ if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serv
   window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; document.getElementById("pwaTxt").textContent="Install the Patunela app on your phone."; document.getElementById("pwaGo").hidden=false; bar.hidden=false; });
   window.addEventListener("appinstalled",()=>{ bar.hidden=true; });
   if (ios){ document.getElementById("pwaTxt").textContent="Install the app: tap Share, then “Add to Home Screen”."; bar.hidden=false; }
+})();
+
+// ---------- language: Dutch (default) / English ----------
+// UI text is written in English in the code; in Dutch mode every visible text node and label
+// is swapped through this dictionary. Product names and descriptions stay as in Shopify (English).
+const NL = {
+  "Home":"Home","Shop":"Shop","Cart":"Winkelwagen","My account":"Mijn account",
+  "Little moments. Happier lives together.":"Kleine momenten. Samen gelukkiger.",
+  "Thoughtful everyday accessories for walks, naps and playtime at home.":"Doordachte accessoires voor wandelingen, dutjes en spelen thuis.",
+  "Shop Dogs":"Shop honden","Shop Cats":"Shop katten","Shop by Pet and Need":"Shop per dier en behoefte",
+  "Dogs":"Honden","Cats":"Katten","Walking":"Wandelen","Sleeping":"Slapen","Toys":"Speelgoed","Accessories":"Accessoires",
+  "Tips & Stories":"Tips & verhalen","Dog":"Hond","Cat":"Kat","Dog & cat":"Hond & kat","All":"Alle",
+  "Find your perfect fit":"Vind de perfecte maat",
+  "Match your pet’s measurements to each manufacturer’s size guide.":"Vergelijk de maten van je huisdier met de maattabel van elke fabrikant.",
+  "Our Favorite Picks":"Onze favorieten","View All":"Bekijk alles","clear filter":"filter wissen",
+  "Loading products…":"Producten laden…","No products match these filters.":"Geen producten voor deze filters.",
+  "No products yet":"Nog geen producten","Check back soon.":"Kom snel terug.","Nothing here yet.":"Hier staat nog niets.",
+  "Could not load the catalog. Close and reopen the app.":"De catalogus kon niet worden geladen. Sluit de app en open hem opnieuw.",
+  "Search harness, bed, toy…":"Zoek tuig, mand, speelgoed…","Search products":"Producten zoeken",
+  "Your cart":"Je winkelwagen","Your cart is empty":"Je winkelwagen is leeg",
+  "Discover what we have for your pet.":"Ontdek wat we voor je huisdier hebben.","Go to the shop":"Naar de shop",
+  "Subtotal":"Subtotaal","Subtotal (available items only)":"Subtotaal (alleen beschikbare artikelen)",
+  "Checkout":"Afrekenen","Checkout on patunela.com":"Afrekenen op patunela.com",
+  "Free shipping in the Netherlands from €55. Payment, shipping and order confirmation happen securely on patunela.com.":"Gratis verzending in Nederland vanaf €55. Betaling, verzending en orderbevestiging verlopen veilig via patunela.com.",
+  "Some items are unavailable and are not included in the subtotal. Prices and stock shown are those currently in this prototype.":"Sommige artikelen zijn niet beschikbaar en tellen niet mee in het subtotaal.",
+  "Added to cart":"Toegevoegd aan winkelwagen","Saved to favorites":"Bewaard bij favorieten","Removed from favorites":"Verwijderd uit favorieten",
+  "Sold out":"Uitverkocht","sold out":"uitverkocht","· sold out":"· uitverkocht","In stock":"Op voorraad","in stock":"op voorraad",
+  "Not available":"Niet beschikbaar","No longer available":"Niet meer beschikbaar","Unknown":"Onbekend",
+  "Availability not confirmed":"Beschikbaarheid niet bevestigd","availability not confirmed":"beschikbaarheid niet bevestigd",
+  "Availability to be confirmed":"Beschikbaarheid nog te bevestigen","not confirmed":"niet bevestigd","· not confirmed":"· niet bevestigd",
+  "Stock for this option hasn’t been confirmed yet.":"De voorraad van deze optie is nog niet bevestigd.",
+  "Stock for this product hasn’t been confirmed yet.":"De voorraad van dit product is nog niet bevestigd.",
+  "This option is sold out.":"Deze optie is uitverkocht.","This option is no longer available":"Deze optie is niet meer beschikbaar",
+  "This product is no longer available":"Dit product is niet meer beschikbaar",
+  "An item in your cart is no longer available":"Een artikel in je winkelwagen is niet meer beschikbaar",
+  "Some items in your cart are no longer available":"Sommige artikelen in je winkelwagen zijn niet meer beschikbaar",
+  "No options are available for this size.":"Voor deze maat zijn geen opties beschikbaar.",
+  "Size selection coming soon":"Maat kiezen kan binnenkort","Buying by size and color isn’t available yet.":"Kopen per maat en kleur kan nog niet.",
+  "Choose an option":"Kies een optie","Choose a color":"Kies een kleur","Size":"Maat","Color":"Kleur","Remove":"Verwijderen",
+  "Add to cart":"In winkelwagen","Add one":"Eén toevoegen","Remove one":"Eén verwijderen","Less":"Minder","More":"Meer","Close":"Sluiten",
+  "Save to favorites":"Bewaren bij favorieten","View cart":"Winkelwagen bekijken","Categories":"Categorieën","Filter picks":"Favorieten filteren",
+  "Scroll categories left":"Categorieën naar links","Scroll categories right":"Categorieën naar rechts",
+  "Your favorites":"Je favorieten","Tap the heart on a product to save it here.":"Tik op het hartje bij een product om het hier te bewaren.",
+  "Your pet":"Je huisdier","My orders":"Mijn bestellingen","Shipping addresses":"Verzendadressen","Payment methods":"Betaalmethoden","Help & contact":"Hulp & contact",
+  "Patunela App":"Patunela App","Install":"Installeren",
+  "Install the Patunela app on your phone.":"Installeer de Patunela-app op je telefoon.",
+  "Install the app: tap Share, then “Add to Home Screen”.":"Installeer de app: tik op Deel en dan op “Zet op beginscherm”.",
+  "A Labrador in a grey harness next to a tabby cat":"Een labrador in een grijs tuigje naast een gestreepte kat",
+  "‹ Back":"‹ Terug","‹ Tips & Stories":"‹ Tips & verhalen",
+  // size finder
+  "YOUR PET":"JE HUISDIER","What do you need?":"Wat zoek je?","Breed":"Ras","Breed (optional)":"Ras (optioneel)",
+  "Known breed":"Bekend ras","Mixed breed":"Kruising","Unknown breed":"Ras onbekend","Prefer not to say":"Zeg ik liever niet",
+  "Beagle, mixed breed…":"Beagle, kruising…",
+  "Breed is for your reference only. Sizes are matched on measurements, never on breed.":"Het ras is alleen ter referentie. Maten worden vergeleken op afmetingen, nooit op ras.",
+  "Measurements":"Afmetingen","Chest (cm)":"Borst (cm)","Neck (cm)":"Nek (cm)","Weight (kg)":"Gewicht (kg)","Back length (cm)":"Ruglengte (cm)",
+  "Around the neck, where a collar would sit.":"Rond de nek, waar een halsband zou zitten.",
+  "Around the widest part of the chest, just behind the front legs.":"Rond het breedste deel van de borst, net achter de voorpoten.",
+  "From the base of the neck to the base of the tail.":"Van de onderkant van de nek tot de staartaanzet.",
+  "Current weight.":"Huidig gewicht.",
+  "Measure the chest just behind the front legs, with the tape snug but not tight.":"Meet de borst net achter de voorpoten, met het lintje nauwsluitend maar niet strak.",
+  "Show matching sizes":"Toon passende maten","Fits your measurements":"Past bij je afmetingen","Reference only":"Alleen ter referentie",
+  "More than one size fits this manufacturer’s guide. We don’t choose one for you.":"Volgens de maattabel van deze fabrikant past meer dan één maat. We kiezen niet voor je.",
+  "None of the manufacturer size guides fit these measurements. We don’t suggest a different size.":"Geen enkele maattabel van de fabrikanten past bij deze afmetingen. We stellen geen andere maat voor.",
+  "No matching size found.":"Geen passende maat gevonden.","No size guides available yet":"Nog geen maattabellen beschikbaar",
+  "There are no products with a published size guide for this pet.":"Er zijn nog geen producten met een gepubliceerde maattabel voor dit dier.",
+  "has no published range":"heeft geen gepubliceerd bereik","in your cart":"in je winkelwagen","For":"Voor",
+  "Size recommendations are being updated":"Maatadvies wordt bijgewerkt",
+  // stories list
+  "Little moments and practical ideas for life with dogs and cats.":"Kleine momenten en praktische ideeën voor het leven met honden en katten.",
+  "Helpful tips · Dogs":"Handige tips · Honden","Little moments · Dogs":"Kleine momenten · Honden","Little moments · Dogs & cats":"Kleine momenten · Honden & katten",
+};
+const NL_RX = [
+  [/^Only (\d+) left!?$/, (m,n)=>`Nog maar ${n} op voorraad!`],
+  [/^Only (\d+) available$/, (m,n)=>`Nog maar ${n} beschikbaar`],
+  [/^(\d+) products?$/, (m,n)=>`${n} ${n==="1"?"product":"producten"}`],
+  [/^(\d+) products? · (.+)$/, (m,n,c)=>`${n} ${n==="1"?"product":"producten"} · ${NL[c]||c}`],
+  [/^Add · (.+)$/, (m,p)=>`Toevoegen · ${p}`],
+  [/^(\d+) min read ›$/, (m,n)=>`${n} min lezen ›`],
+  [/^(\d+) min read$/, (m,n)=>`${n} min lezen`],
+  [/^We haven’t published size guides for (dogs|cats) yet\. Check back soon\.$/, (m,x)=>`We hebben nog geen maattabellen voor ${x==="dogs"?"honden":"katten"} gepubliceerd. Kom snel terug.`],
+  [/^Online checkout isn’t available yet for (.+)\.$/, (m,x)=>`Online afrekenen is nog niet mogelijk voor ${x==="these items"?"deze artikelen":x.replace(/items? in your cart/,"artikel(en) in je winkelwagen")}.`],
+];
+const STORIES_NL = [
+  { id:"measure", kicker:"Handige tips · Honden", mins:3, title:"Zo meet je je hond (in vier eenvoudige stappen)",
+    intro:"De juiste maat kiezen begint met een paar metingen, niet met het ras.",
+    body:`<p>De juiste maat kiezen begint met een paar metingen, niet met het ras. Twee honden van hetzelfde ras kunnen heel verschillend van maat zijn, dus het loont altijd om je eigen hond te meten.</p>
+<p><b>Wat heb je nodig:</b> een zacht meetlint (een touwtje en een liniaal werken ook), een snoepje en een rustig moment.</p>
+<ol>
+<li><b>Nek.</b> Meet rond de onderkant van de nek, waar een halsband normaal zit. Houd het lint nauwsluitend maar niet strak: je moet er twee vingers onder kunnen schuiven.</li>
+<li><b>Borst.</b> Meet rond het breedste deel van de ribbenkast, net achter de voorpoten. Voor tuigjes is dit meestal de belangrijkste maat.</li>
+<li><b>Ruglengte.</b> Meet terwijl je hond staat van de onderkant van de nek tot de staartaanzet.</li>
+<li><b>Gewicht.</b> Gebruik een recent gewicht. Weet je het niet zeker? Weeg jezelf met je hond in je armen en trek je eigen gewicht eraf.</li>
+</ol>
+<h3>Een paar tips</h3>
+<ul>
+<li>Meet terwijl je hond recht staat, niet als hij zit of ligt.</li>
+<li>Schrijf de maten op met de datum erbij: puppy's groeien snel.</li>
+<li>Elk merk hanteert andere maten. Kijk altijd naar de maattabel van het specifieke product, en valt je hond tussen twee maten, kijk dan welke maat volgens de tabel het zwaarst weegt.</li>
+</ul>
+<p>Als onze shop opengaat, gebruikt de tool <b>Vind de perfecte maat</b> deze metingen om per product te laten zien welke maten passen.</p>
+<button class="pill" data-tabgo="fit" style="justify-self:start">Vind de perfecte maat</button>` },
+  { id:"walkbag", kicker:"Kleine momenten · Honden", mins:2, title:"Wat neem je mee op een wandeling: een eenvoudige checklist",
+    intro:"Een goede wandeling draait vooral om samen zijn. Een beetje voorbereiding betekent gewoon minder verrassingen.",
+    body:`<p>Een goede wandeling draait vooral om samen zijn. Een beetje voorbereiding betekent gewoon minder verrassingen onderweg.</p>
+<h3>Elke wandeling</h3>
+<ul>
+<li>Riem en halsband of tuigje, gecontroleerd op slijtage.</li>
+<li>Poepzakjes, plus één extra.</li>
+<li>Een paar kleine snoepjes voor de goede momenten.</li>
+<li>Je telefoon en sleutels, ergens waar je er makkelijk bij kunt.</li>
+</ul>
+<h3>Langere wandelingen</h3>
+<ul>
+<li>Water en een bakje voor je hond.</li>
+<li>Een kleine handdoek voor modderpoten.</li>
+<li>Een lampje voor donkere avonden, voor jullie allebei.</li>
+</ul>
+<h3>Regendagen (die kennen we in Nederland goed)</h3>
+<ul>
+<li>Een oude handdoek bij de deur voor als je thuiskomt.</li>
+<li>Een kortere route als je hond liever droog blijft.</li>
+</ul>
+<p><b>Kleine gewoonte, groot verschil:</b> bewaar alles in één tas of zakje bij de deur, dan ben je in een paar seconden klaar om te gaan.</p>
+<p class="note">Wat zit er altijd in jouw wandeltas? Vertel het ons op Instagram via @patunela.pets.</p>` },
+  { id:"walksnl", kicker:"Handige tips · Honden", mins:1, title:"Onze gids voor hondenwandelingen in Nederland",
+    intro:"Plekken om je hond uit te laten in Nederlandse steden, plus handige noodnummers om bij de hand te hebben.",
+    body:`<p>We hebben een gids gemaakt met plekken om je hond uit te laten in Nederlandse steden, plus handige noodnummers om bij de hand te hebben.</p>
+<p><a href="https://patunela.com/walks" target="_blank" rel="noopener">Open de wandelgids → patunela.com/walks</a></p>
+<h3>Voordat je gaat</h3>
+<ul>
+<li>Regels over aanlijnen en losloopgebieden verschillen per stad en park, en kunnen veranderen. Let altijd op de borden en de informatie van de gemeente.</li>
+<li>Openingstijden en seizoensbeperkingen (bijvoorbeeld in het broedseizoen in natuurgebieden) zijn het controleren waard voordat je vertrekt.</li>
+<li>Zet het nummer van je eigen dierenarts en de dichtstbijzijnde spoedkliniek in je telefoon. De gids is een startpunt, geen vervanging voor professionele hulp.</li>
+</ul>
+<p class="note">Ken je een mooie plek die we moeten toevoegen? Laat het ons weten via hello@patunela.com.</p>` },
+  { id:"napspot", kicker:"Kleine momenten · Honden & katten", mins:2, title:"Een knus slaapplekje in huis maken",
+    intro:"Honden en katten rusten een groot deel van de dag. Zo maak je een plek die echt van hen voelt.",
+    body:`<p>Honden en katten rusten een groot deel van de dag. Een plek die echt van hen voelt, maakt die rustige momenten nog fijner.</p>
+<h3>Kies de plek</h3>
+<ul>
+<li>Een rustig hoekje, weg van deuren en drukke looproutes.</li>
+<li>Niet vlak naast een radiator of in de tocht.</li>
+<li>Veel katten liggen graag hoog; veel honden liggen graag dicht bij de plek waar jij je tijd doorbrengt.</li>
+</ul>
+<h3>Maak het van hen</h3>
+<ul>
+<li>Een zachte ondergrond waarop ze zich kunnen uitstrekken, met ruimte om op te krullen.</li>
+<li>Iets dat naar thuis ruikt, zoals een oude trui of een deken waar ze al dol op zijn.</li>
+<li>Houd het op dezelfde plek, zodat het een vaste gewoonte wordt.</li>
+</ul>
+<h3>Houd het fris</h3>
+<ul>
+<li>Was dekens en hoezen regelmatig.</li>
+<li>Schud om de paar dagen haren en kruimels eruit.</li>
+</ul>
+<p><b>Kijk wat ze kiezen.</b> Je huisdier laat je vaak zelf zijn favoriete plek zien. Soms is het beste bed gewoon dat in het zonnige hoekje.</p>
+<p class="note">Waar doet jouw huisdier het liefst een dutje? Deel een foto met @patunela.pets.</p>` },
+];
+let LANG = "nl";
+try { const s = localStorage.getItem("patunela:lang"); if (s === "en" || s === "nl") LANG = s; } catch (e) {}
+const STORIES_EN = STORIES.slice();
+if (LANG === "nl") STORIES.splice(0, STORIES.length, ...STORIES_NL);
+document.documentElement.lang = LANG;
+function trS(t){
+  if (LANG !== "nl" || t == null) return t;
+  const k = String(t).trim(); if (!k) return t;
+  let v = NL[k];
+  if (v === undefined) for (const [r, f] of NL_RX) { if (r.test(k)) { v = k.replace(r, f); break; } }
+  if (v === undefined || v === k) return t;
+  return String(t).match(/^\s*/)[0] + v + String(t).match(/\s*$/)[0];
+}
+const I18N_ATTRS = ["placeholder", "aria-label", "alt", "title"];
+function trNode(n){
+  if (n.nodeType === 3) { const p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; const v = trS(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+  if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+  for (const a of I18N_ATTRS) { const o = n.getAttribute(a); if (o) { const v = trS(o); if (v !== o) n.setAttribute(a, v); } }
+  for (const c of n.childNodes) trNode(c);
+}
+function setLang(l){ try { localStorage.setItem("patunela:lang", l); } catch (e) {} location.reload(); }
+(function(){
+  const box = document.getElementById("langSw"); if (!box) return;
+  box.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.lang === LANG); b.onclick = () => { if (b.dataset.lang !== LANG) setLang(b.dataset.lang); }; });
+  if (LANG !== "nl") return;
+  trNode(document.body);
+  new MutationObserver(ms => ms.forEach(m => {
+    if (m.type === "characterData") trNode(m.target);
+    else if (m.type === "attributes") trNode(m.target);
+    else m.addedNodes.forEach(trNode);
+  })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
 })();
 
 // ---------- boot ----------
