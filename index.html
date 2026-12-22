@@ -25,7 +25,7 @@
 <style>
 /* Layout: one phone-width column, screens swapped by a bottom tab bar, product detail as a bottom sheet */
 :root{
-  --bg:#F3F0E8; --surface:#FBFAF6; --ink:#1F3B35; --text:#2B3A36; --muted:#6B7A73;
+  --bg:#F3F0E8; --surface:#FBFAF6; --ink:#1F3B35; --text:#2B3A36; --muted:#56635D;
   --sage:#9DB297; --sage-soft:#E2E8DA; --line:#DCD8CC; --on-ink:#F6F4EE; --sale:#B5643C;
   --display:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -1368,10 +1368,16 @@ document.addEventListener("keydown", e => {
 // Live catalog: read active products straight from Shopify (Storefront API, public read-only token),
 // so prices, stock, photos and new products match the web shop. catalog.json is the fallback.
 const SF_URL="https://mgpr7u-ew.myshopify.com/api/2026-10/graphql.json", SF_TOKEN="e0d224715237d47e21a59408db4bac7f";
-function sfQuery(withQty){ return `{products(first:100){nodes{handle title productType descriptionHtml featuredImage{url} variants(first:30){nodes{id title availableForSale price{amount}${withQty?" quantityAvailable":""} image{url}}}}}}`; }
+function sfQuery(withQty){ return `{products(first:100){nodes{id handle title productType descriptionHtml featuredImage{url} variants(first:30){nodes{id title availableForSale price{amount}${withQty?" quantityAvailable":""} image{url}}}}}}`; }
 async function sfFetch(withQty){
   const r=await fetch(SF_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Shopify-Storefront-Access-Token":SF_TOKEN},body:JSON.stringify({query:sfQuery(withQty)})});
   if(!r.ok) throw 0; const j=await r.json(); if(j.errors||!j.data) throw j.errors||0; return j.data.products.nodes;
+}
+// Dutch names and descriptions come from Shopify's own translations, the same ones the web shop shows.
+// English stays the base: category and pet are worked out from the English text.
+async function sfDutch(){
+  const r=await fetch(SF_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Shopify-Storefront-Access-Token":SF_TOKEN},body:JSON.stringify({query:"query @inContext(language:NL){products(first:100){nodes{id title descriptionHtml variants(first:30){nodes{id title}}}}}"})});
+  const j=await r.json(); return new Map(j.data.products.nodes.map(p=>[p.id,p]));
 }
 function sfCat(t){ t=t.toLowerCase();
   if(/toy/.test(t)) return "juguetes"; if(/bed|cushion|basket/.test(t)) return "camas";
@@ -1383,19 +1389,19 @@ function sfPet(t){ t=t.toLowerCase(); const c=/\bcats?\b|kitten/.test(t), d=/\bd
 function sfDesc(html){ try{ const b=new DOMParser().parseFromString(String(html||"").replace(/\s+/g," "),"text/html").body;
   b.querySelectorAll("li").forEach(x=>{ x.prepend("• "); x.append("\n"); }); b.querySelectorAll("p,h1,h2,h3,h4,ul,ol,div").forEach(x=>x.append("\n")); b.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));
   return b.textContent.replace(/ *\n */g,"\n").replace(/• +/g,"• ").replace(/\n{2,}/g,"\n").trim(); }catch(e){ return ""; } }
-function sfMap(nodes){ const out=[]; let n=0;
-  for(const p of nodes){ const vs=(p.variants&&p.variants.nodes)||[]; const multi=vs.length>1;
+function sfMap(nodes,nl){ const out=[]; let n=0;
+  for(const p of nodes){ const vs=(p.variants&&p.variants.nodes)||[]; const multi=vs.length>1, tr=nl&&nl.get(p.id), trV=new Map(((tr&&tr.variants.nodes)||[]).map(x=>[x.id,x.title]));
     for(const v of vs){ const vid=(v.id.match(/\d+$/)||[""])[0]; if(!vid) continue;
       const q=typeof v.quantityAvailable==="number"?Math.max(0,v.quantityAvailable):(v.availableForSale?99:0);
-      out.push({id:p.handle+(multi?"-"+vid:""), name:p.title+(multi?" – "+v.title:""), price:Math.round(parseFloat(v.price.amount)*100)/100,
-        stock:v.availableForSale?q||99:0, cat:sfCat(p.productType+" "+p.title), pet:sfPet(p.productType+" "+p.title), desc:sfDesc(p.descriptionHtml),
+      out.push({id:p.handle+(multi?"-"+vid:""), name:((tr&&tr.title)||p.title)+(multi?" – "+(trV.get(v.id)||v.title):""), price:Math.round(parseFloat(v.price.amount)*100)/100,
+        stock:v.availableForSale?q||99:0, cat:sfCat(p.productType+" "+p.title), pet:sfPet(p.productType+" "+p.title), desc:sfDesc((tr&&tr.descriptionHtml)||p.descriptionHtml),
         opts:[], tag:"", active:true, featured:false, imageUrl:(multi&&v.image&&v.image.url)||(p.featuredImage&&p.featuredImage.url)||"",
         shopifyVariantId:vid, createdAt:++n}); } }
   return out; }
-function showCatalog(list){ products=list.map(x=>({...x,cat:catId(x.cat)})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); dbState="ready"; checkCart(true); renderLogo(); render(); }
+function showCatalog(list){ products=list.map(x=>({...x,...(LANG==="nl"&&x.name_nl?{name:x.name_nl,desc:x.desc_nl}:{}),cat:catId(x.cat)})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); dbState="ready"; checkCart(true); renderLogo(); render(); }
 function loadStaticCatalog(){
   const fallback=()=>fetch("catalog.json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>showCatalog(j.products||[])).catch(()=>{ dbState="error"; render(); });
-  sfFetch(true).catch(()=>sfFetch(false)).then(nodes=>{ const list=sfMap(nodes); if(!list.length) throw 0; showCatalog(list); }).catch(fallback);
+  Promise.all([sfFetch(true).catch(()=>sfFetch(false)), LANG==="nl"?sfDutch().catch(()=>null):null]).then(([nodes,nl])=>{ const list=sfMap(nodes,nl); if(!list.length) throw 0; showCatalog(list); }).catch(fallback);
 }
 if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 (function(){
