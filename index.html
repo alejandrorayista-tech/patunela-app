@@ -414,6 +414,8 @@ function recommend(products,pet){
 }
 // ---- Phase 4: per-variant purchase checks (pure) ----
 // Products without a structured guide: empty = unknown (never unlimited), 0 = sold out, n > 0 = up to n. Stored values are never rewritten.
+// The "only X left" notice shows from this many units down (Alejandro: only for the last one).
+const LOW_STOCK=1;
 const legacyStock=p=>stockState(p)==="in"?num(p.stock):0;
 // status: ok | limited(max) | out | unknown | retired | removed. Unknown stock is never treated as 0 or as available.
 function lineStatus(line,p,all){
@@ -488,7 +490,7 @@ function card(p){
   const tag = out ? "Sold out" : p.tag;
   const extra = (tag?`<span class="tag">${esc(tag)}</span>`:"") +
     `<span class="fav ${favs.has(p.id)?"on":""}" role="button" tabindex="0" aria-label="Save to favorites" data-fav="${esc(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>`;
-  const low = unk ? `<span class="stock">Availability not confirmed</span>` : !out && stockOf(p)<=3 ? `<span class="stock">Only ${stockOf(p)} left!</span>` : "";
+  const low = unk ? `<span class="stock">Availability not confirmed</span>` : !out && stockOf(p)<=LOW_STOCK ? `<span class="stock">Only ${stockOf(p)} left!</span>` : "";
   return `<button class="card ${out?"out":""}" data-open="${esc(p.id)}">${thumb(p, extra)}${cardLabel(p)}<h3>${esc(p.name)}</h3>${low}
     <div class="meta"><span class="price">${eur(p.price)}</span><span class="add" data-quick="${esc(p.id)}" aria-disabled="${out||unk}" aria-label="Add to cart">+</span></div></button>`;
 }
@@ -755,7 +757,7 @@ function renderCart(){
   const good=rows.filter(r=>r.s.status==="ok"), bad=rows.filter(r=>r.s.status!=="ok");
   const sub=good.reduce((a,r)=>a+(+r.p.price)*r.l.qty,0);
   const line=r=>{ const ok=r.s.status==="ok", lab=lineLabel(r.l,r.p);
-    return `<div class="line">${r.p?thumb(r.p):`<div class="thumb" style="background:#EDE4D3"></div>`}<div style="min-width:0"><h3>${esc(r.p?r.p.name:(r.l.name||"Item"))}</h3><small>${lab?esc(lab)+" · ":""}${r.p?eur(r.p.price):""}</small>${ok?(r.s.max<=3?`<p class="stock" style="margin:2px 0 0">Only ${r.s.max} left</p>`:""):`<p class="err" role="alert" style="margin:2px 0 0">${esc(lineMsg(r.s))}</p>`}</div>
+    return `<div class="line">${r.p?thumb(r.p):`<div class="thumb" style="background:#EDE4D3"></div>`}<div style="min-width:0"><h3>${esc(r.p?r.p.name:(r.l.name||"Item"))}</h3><small>${lab?esc(lab)+" · ":""}${r.p?eur(r.p.price):""}</small>${ok?(r.s.max<=LOW_STOCK?`<p class="stock" style="margin:2px 0 0">Only ${r.s.max} left</p>`:""):`<p class="err" role="alert" style="margin:2px 0 0">${esc(lineMsg(r.s))}</p>`}</div>
       ${ok?`<div class="qty"><button data-dec="${r.i}" aria-label="Remove one">−</button><span>${r.l.qty}</span><button data-inc="${r.i}" aria-label="Add one">+</button></div>`:`<div style="display:grid;gap:6px;justify-items:end"><button class="chip" data-rm="${r.i}">Remove</button>${r.s.status==="limited"?`<button class="chip on" data-setmax="${r.i}">Set to ${r.s.max}</button>`:""}</div>`}</div>`; };
   view.innerHTML = `<div class="screen" style="gap:14px">
     <h1 style="font-size:28px;font-weight:900">Your cart</h1>
@@ -1249,7 +1251,7 @@ function drawSheetFit(){
     else if(f.needColor&&!f.v){ label="Choose a color"; }
     else if(f.st==="out"){ label="Sold out"; msg="This option is sold out."; }
     else if(f.st==="unknown"){ label="Availability not confirmed"; msg="Stock for this option hasn’t been confirmed yet."; }
-    else { label="Add · "+eur(p.price*curQty); dis=false; if(f.max<=3) msg=`Only ${f.max} left`; } }
+    else { label="Add · "+eur(p.price*curQty); dis=false; if(f.max<=LOW_STOCK) msg=`Only ${f.max} left`; } }
   $("#sheet").innerHTML=`<div class="grab"></div>${thumb(p)}
     <div style="display:grid;gap:6px"><h2 id="sheetTitle">${esc(p.name)}</h2><span class="price" style="font-size:20px">${eur(p.price)}</span></div>
     ${p.desc?`<p>${esc(p.desc)}</p>`:""}
@@ -1271,7 +1273,7 @@ function drawSheet(){
   const p=current, out=isSoldOut(p), unk=isUnknown(p), max=stockOf(p);
   $("#sheet").innerHTML = `<div class="grab"></div>${thumb(p)}
     <div style="display:grid;gap:6px"><h2 id="sheetTitle">${esc(p.name)}</h2><span class="price" style="font-size:20px">${eur(p.price)}</span>
-    ${out?`<span class="stock">Sold out</span>`:unk?`<span class="stock">Availability not confirmed</span>`:max<=3?`<span class="stock">Only ${max} left</span>`:""}</div>
+    ${out?`<span class="stock">Sold out</span>`:unk?`<span class="stock">Availability not confirmed</span>`:max<=LOW_STOCK?`<span class="stock">Only ${max} left</span>`:""}</div>
     ${p.desc?`<p>${esc(p.desc)}</p>`:""}
     ${(p.opts||[]).length>1?`<div style="display:grid;gap:8px"><span class="flabel">Choose an option</span><div class="opts">${p.opts.map((o,i)=>`<button class="chip ${o===curOpt?"on":""}" data-opt="${i}">${esc(o)}</button>`).join("")}</div></div>`:""}
     ${structured(p)&&!out?`<p class="fine">${purchaseState(p)==="unknown_availability"?"Stock for this product hasn’t been confirmed yet.":"Buying by size and color isn’t available yet."}</p>`:""}
