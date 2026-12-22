@@ -755,7 +755,7 @@ function renderCart(){
   const good=rows.filter(r=>r.s.status==="ok"), bad=rows.filter(r=>r.s.status!=="ok");
   const sub=good.reduce((a,r)=>a+(+r.p.price)*r.l.qty,0);
   const line=r=>{ const ok=r.s.status==="ok", lab=lineLabel(r.l,r.p);
-    return `<div class="line">${r.p?thumb(r.p):`<div class="thumb" style="background:#EDE4D3"></div>`}<div style="min-width:0"><h3>${esc(r.p?r.p.name:(r.l.name||"Item"))}</h3><small>${lab?esc(lab)+" · ":""}${r.p?eur(r.p.price):""}</small>${ok?"":`<p class="err" role="alert" style="margin:2px 0 0">${esc(lineMsg(r.s))}</p>`}</div>
+    return `<div class="line">${r.p?thumb(r.p):`<div class="thumb" style="background:#EDE4D3"></div>`}<div style="min-width:0"><h3>${esc(r.p?r.p.name:(r.l.name||"Item"))}</h3><small>${lab?esc(lab)+" · ":""}${r.p?eur(r.p.price):""}</small>${ok?(r.s.max<=3?`<p class="stock" style="margin:2px 0 0">Only ${r.s.max} left</p>`:""):`<p class="err" role="alert" style="margin:2px 0 0">${esc(lineMsg(r.s))}</p>`}</div>
       ${ok?`<div class="qty"><button data-dec="${r.i}" aria-label="Remove one">−</button><span>${r.l.qty}</span><button data-inc="${r.i}" aria-label="Add one">+</button></div>`:`<div style="display:grid;gap:6px;justify-items:end"><button class="chip" data-rm="${r.i}">Remove</button>${r.s.status==="limited"?`<button class="chip on" data-setmax="${r.i}">Set to ${r.s.max}</button>`:""}</div>`}</div>`; };
   view.innerHTML = `<div class="screen" style="gap:14px">
     <h1 style="font-size:28px;font-weight:900">Your cart</h1>
@@ -1494,6 +1494,8 @@ const NL = {
 };
 const NL_RX = [
   [/^Only (\d+) left!?$/, (m,n)=>`Nog maar ${n} op voorraad!`],
+  [/^Set to (\d+)$/, (m,n)=>`Aanpassen naar ${n}`],
+  [/^(\d+) unavailable items? not included\. Remove (?:it|them) to continue\.$/, (m,n)=>n==="1"?"1 niet-beschikbaar artikel telt niet mee. Pas het aan of verwijder het om verder te gaan.":`${n} niet-beschikbare artikelen tellen niet mee. Pas ze aan of verwijder ze om verder te gaan.`],
   [/^Only (\d+) available$/, (m,n)=>`Nog maar ${n} beschikbaar`],
   [/^(\d+) products?$/, (m,n)=>`${n} ${n==="1"?"product":"producten"}`],
   [/^(\d+) products? · (.+)$/, (m,n,c)=>`${n} ${n==="1"?"product":"producten"} · ${NL[c]||c}`],
