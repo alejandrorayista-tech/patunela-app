@@ -1,47 +1,62 @@
 {
- "note": "Fallback snapshot of the web blog (19-dic-2026). The app reads the blog live from Shopify; this is only used if that fails.",
- "articles": [
-  {
-   "handle": "animal-event-2027-a-day-out-on-our-radar",
-   "publishedAt": "2026-12-16T12:07:28Z",
-   "tags": [
-    "Events",
-    "Netherlands"
-   ],
-   "mins": 2,
-   "title": "Animal Event 2027: a day out on our radar",
-   "title_nl": "Animal Event 2027: een dagje uit op onze radar",
-   "summary": "Animal Event returns to Aquabest in Best on 9–11 April 2027. Discover why this spring outing has caught our attention at Patunela.",
-   "summary_nl": "Animal Event keert van 9 tot en met 11 april 2027 terug naar Aquabest in Best. Ontdek waarom dit voorjaarsuitje onze aandacht heeft getrokken bij Patunela.",
-   "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/animal-event-article-2027.png?v=1797421057",
-   "alt": "Animal Event logo in blue and green with animal silhouettes"
-  },
-  {
-   "handle": "dog-events-in-the-netherlands-four-dates-on-our-radar-for-2027",
-   "publishedAt": "2026-12-16T12:07:28Z",
-   "tags": [
-    "Events",
-    "Netherlands"
-   ],
-   "mins": 5,
-   "title": "Dog events in the Netherlands: four dates on our radar for 2027",
-   "title_nl": "Hondenevenementen in Nederland: vier data op onze radar voor 2027",
-   "summary": "From February agility in Apeldoorn to summer dog shows in North Brabant, discover four events that have caught our attention for 2027.",
-   "summary_nl": "Van behendigheid in Apeldoorn in februari tot zomerse hondenshows in Noord-Brabant: ontdek vier evenementen die onze aandacht trokken voor 2027.",
-   "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/patunela-events-cat-agenda-final.jpg?v=1797422849",
-   "alt": "Green notebook with the Patunela symbol and a softly blurred cat by the window"
-  },
-  {
-   "handle": "getting-a-dog-in-the-netherlands-registration-microchips-and-local-dog-tax",
-   "publishedAt": "2026-12-15T09:00:00Z",
-   "tags": [],
-   "mins": 5,
-   "title": "Getting a dog in the Netherlands: registration, microchips and local dog tax",
-   "title_nl": "Een hond nemen in Nederland: registratie, chip en hondenbelasting",
-   "summary": "Getting a dog in the Netherlands? A practical guide to microchips, registration, EU passports and local dog tax, with links to official sources.",
-   "summary_nl": "Een hond nemen in Nederland? Een praktische gids over microchips, registratie, EU-paspoorten en hondenbelasting, met links naar officiële bronnen.",
-   "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/patunela-dog-registration-cover.jpg?v=1797423212",
-   "alt": "Yellow Labrador beside a desk with documents and a tabby cat resting in the background"
-  }
- ]
+  "note": "Fallback snapshot of the web blog (22-dic-2026). The app reads the blog live from Shopify; this is only used if that fails.",
+  "articles": [
+    {
+      "handle": "take-patunela-with-you-our-two-apps-for-your-phone",
+      "title": "Take Patunela with you: our two apps for your phone",
+      "title_nl": "Neem Patunela mee: onze twee apps voor je telefoon",
+      "summary": "The Patunela App and Pet Explorer are two free web apps you can add to your home screen in a minute. Here is what each one does and how to install them.",
+      "summary_nl": "De Patunela App en Pet Explorer zijn twee gratis webapps die je in een minuut op je startscherm zet. Dit doet elke app en zo installeer je ze.",
+      "publishedAt": "2026-12-19T21:30:39Z",
+      "tags": [
+        "Netherlands",
+        "Pet Explorer"
+      ],
+      "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/patunela-apps-article-final.png?v=1797715816",
+      "alt": "A cat on the sofa and a dog on a park path, with the Pet Explorer icon and the Patunela app on a phone",
+      "mins": 2
+    },
+    {
+      "handle": "dog-events-in-the-netherlands-four-dates-on-our-radar-for-2027",
+      "title": "Dog events in the Netherlands: four dates on our radar for 2027",
+      "title_nl": "Hondenevenementen in Nederland: vier data op onze radar voor 2027",
+      "summary": "From February agility in Apeldoorn to summer dog shows in North Brabant, discover four events that have caught our attention for 2027.",
+      "summary_nl": "Van behendigheid in Apeldoorn in februari tot zomerse hondenshows in Noord-Brabant: ontdek vier evenementen die onze aandacht trokken voor 2027.",
+      "publishedAt": "2026-12-16T12:07:28Z",
+      "tags": [
+        "Events",
+        "Netherlands"
+      ],
+      "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/patunela-events-cat-agenda-final.jpg?v=1797422849",
+      "alt": "Green notebook with the Patunela symbol and a softly blurred cat by the window",
+      "mins": 4
+    },
+    {
+      "handle": "animal-event-2027-a-day-out-on-our-radar",
+      "title": "Animal Event 2027: a day out on our radar",
+      "title_nl": "Animal Event 2027: een dagje uit op onze radar",
+      "summary": "Animal Event returns to Aquabest in Best on 9–11 April 2027. Discover why this spring outing has caught our attention at Patunela.",
+      "summary_nl": "Animal Event keert van 9 tot en met 11 april 2027 terug naar Aquabest in Best. Ontdek waarom dit voorjaarsuitje onze aandacht heeft getrokken bij Patunela.",
+      "publishedAt": "2026-12-16T12:07:28Z",
+      "tags": [
+        "Events",
+        "Netherlands"
+      ],
+      "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/animal-event-article-2027.png?v=1797421057",
+      "alt": "Animal Event logo in blue and green with animal silhouettes",
+      "mins": 2
+    },
+    {
+      "handle": "getting-a-dog-in-the-netherlands-registration-microchips-and-local-dog-tax",
+      "title": "Getting a dog in the Netherlands: registration, microchips and local dog tax",
+      "title_nl": "Een hond nemen in Nederland: registratie, chip en hondenbelasting",
+      "summary": "Getting a dog in the Netherlands? A practical guide to microchips, registration, EU passports and local dog tax, with links to official sources.",
+      "summary_nl": "Een hond nemen in Nederland? Een praktische gids over microchips, registratie, EU-paspoorten en hondenbelasting, met links naar officiële bronnen.",
+      "publishedAt": "2026-12-15T09:00:00Z",
+      "tags": [],
+      "image": "https://cdn.shopify.com/s/files/1/0997/1584/2376/articles/patunela-dog-registration-cover.jpg?v=1797423212",
+      "alt": "Yellow Labrador beside a desk with documents and a tabby cat resting in the background",
+      "mins": 3
+    }
+  ]
 }
