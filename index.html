@@ -144,8 +144,8 @@ img{display:block}
 .pet b{font-family:var(--display);font-size:17px;color:var(--ink);display:block}
 .pet small{color:var(--muted)}
 .menu{background:var(--surface);border-radius:20px;overflow:hidden}
-.menu button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500;text-align:left}
-.menu button:last-child{border-bottom:0}
+.menu button,.menu a{text-decoration:none;width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500;text-align:left}
+.menu button:last-child,.menu a:last-child{border-bottom:0}
 .menu small{color:var(--muted)}
 
 /* tab bar */
@@ -166,7 +166,7 @@ img{display:block}
 .sheet .thumb{aspect-ratio:16/10}
 .sheet .thumb svg{width:38%;height:60%}
 .sheet h2{font-size:23px}
-.sheet p{margin:0;color:var(--muted)}
+.sheet p{margin:0;color:var(--muted);white-space:pre-line}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .sheet-foot{display:flex;gap:12px;align-items:center}
 .sheet-foot .pill{flex:1;text-align:center;padding:15px}
@@ -760,7 +760,7 @@ function renderCart(){
   view.innerHTML = `<div class="screen" style="gap:14px">
     <h1 style="font-size:28px;font-weight:900">Your cart</h1>
     ${!rows.length ? `<div class="empty"><svg><use href="#paw"/></svg><b style="color:var(--ink);font-family:var(--display);font-size:18px">Your cart is empty</b>Discover what we have for your pet.<button class="pill" data-tabgo="shop">Go to the shop</button></div>` : `
-    ${bad.length?`<div class="note" role="status">Some items are unavailable and are not included in the subtotal. Prices and stock shown are those currently in this prototype.</div>`:""}
+    ${bad.length?`<div class="note" role="status">Some items are unavailable and are not included in the subtotal.</div>`:""}
     ${rows.map(line).join("")}
     <div class="totals"><div class="big"><span>${bad.length?"Subtotal (available items only)":"Subtotal"}</span><span>${eur(sub)}</span></div>${bad.length?`<small style="color:var(--muted)">${bad.length} unavailable item${bad.length===1?"":"s"} not included. Remove ${bad.length===1?"it":"them"} to continue.</small>`:""}</div>
     ${checkoutBlock(good.map(r=>r.l),bad.length)}`}
@@ -773,10 +773,9 @@ function renderMe(){
     <h1 style="font-size:28px;font-weight:900">My account</h1>
     ${canManage ? adminPanel() : ""}
     <div class="menu">
-      <button>My orders <small>›</small></button>
-      <button>Shipping addresses <small>›</small></button>
-      <button>Payment methods <small>›</small></button>
-      <button>Help & contact <small>›</small></button>
+      <a href="https://account.patunela.com/orders" target="_blank" rel="noopener">My orders <small>›</small></a>
+      <a href="https://account.patunela.com/profile" target="_blank" rel="noopener">Shipping addresses <small>›</small></a>
+      <a href="${SHOP_URL}/pages/contact" target="_blank" rel="noopener">Help & contact <small>›</small></a>
     </div>
     <div class="sec-head" style="margin-top:8px"><h2>Your favorites</h2></div>
     ${favList.length? `<div class="grid">${favList.map(card).join("")}</div>` : `<div class="empty">Tap the heart on a product to save it here.</div>`}
@@ -1369,7 +1368,7 @@ document.addEventListener("keydown", e => {
 // Live catalog: read active products straight from Shopify (Storefront API, public read-only token),
 // so prices, stock, photos and new products match the web shop. catalog.json is the fallback.
 const SF_URL="https://mgpr7u-ew.myshopify.com/api/2026-10/graphql.json", SF_TOKEN="e0d224715237d47e21a59408db4bac7f";
-function sfQuery(withQty){ return `{products(first:100){nodes{handle title productType description featuredImage{url} variants(first:30){nodes{id title availableForSale price{amount}${withQty?" quantityAvailable":""} image{url}}}}}}`; }
+function sfQuery(withQty){ return `{products(first:100){nodes{handle title productType descriptionHtml featuredImage{url} variants(first:30){nodes{id title availableForSale price{amount}${withQty?" quantityAvailable":""} image{url}}}}}}`; }
 async function sfFetch(withQty){
   const r=await fetch(SF_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Shopify-Storefront-Access-Token":SF_TOKEN},body:JSON.stringify({query:sfQuery(withQty)})});
   if(!r.ok) throw 0; const j=await r.json(); if(j.errors||!j.data) throw j.errors||0; return j.data.products.nodes;
@@ -1380,12 +1379,16 @@ function sfCat(t){ t=t.toLowerCase();
   if(/walk|leash|lead|harness|collar|carrier|bike|stroller|coat|drying/.test(t)) return "paseo";
   return "accesorios"; }
 function sfPet(t){ t=t.toLowerCase(); const c=/\bcats?\b|kitten/.test(t), d=/\bdogs?\b|pupp/.test(t); return c&&d?"ambos":c?"gato":d?"perro":"ambos"; }
+// Shopify description as text, keeping paragraphs and bullet points on their own line.
+function sfDesc(html){ try{ const b=new DOMParser().parseFromString(String(html||"").replace(/\s+/g," "),"text/html").body;
+  b.querySelectorAll("li").forEach(x=>{ x.prepend("• "); x.append("\n"); }); b.querySelectorAll("p,h1,h2,h3,h4,ul,ol,div").forEach(x=>x.append("\n")); b.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));
+  return b.textContent.replace(/ *\n */g,"\n").replace(/• +/g,"• ").replace(/\n{2,}/g,"\n").trim(); }catch(e){ return ""; } }
 function sfMap(nodes){ const out=[]; let n=0;
   for(const p of nodes){ const vs=(p.variants&&p.variants.nodes)||[]; const multi=vs.length>1;
     for(const v of vs){ const vid=(v.id.match(/\d+$/)||[""])[0]; if(!vid) continue;
       const q=typeof v.quantityAvailable==="number"?Math.max(0,v.quantityAvailable):(v.availableForSale?99:0);
       out.push({id:p.handle+(multi?"-"+vid:""), name:p.title+(multi?" – "+v.title:""), price:Math.round(parseFloat(v.price.amount)*100)/100,
-        stock:v.availableForSale?q||99:0, cat:sfCat(p.productType+" "+p.title), pet:sfPet(p.productType+" "+p.title), desc:p.description||"",
+        stock:v.availableForSale?q||99:0, cat:sfCat(p.productType+" "+p.title), pet:sfPet(p.productType+" "+p.title), desc:sfDesc(p.descriptionHtml),
         opts:[], tag:"", active:true, featured:false, imageUrl:(multi&&v.image&&v.image.url)||(p.featuredImage&&p.featuredImage.url)||"",
         shopifyVariantId:vid, createdAt:++n}); } }
   return out; }
@@ -1436,7 +1439,7 @@ const NL = {
   "Subtotal":"Subtotaal","Subtotal (available items only)":"Subtotaal (alleen beschikbare artikelen)",
   "Checkout":"Afrekenen","Checkout on patunela.com":"Afrekenen op patunela.com",
   "Free shipping in the Netherlands from €55. Payment, shipping and order confirmation happen securely on patunela.com.":"Gratis verzending in Nederland vanaf €55. Betaling, verzending en orderbevestiging verlopen veilig via patunela.com.",
-  "Some items are unavailable and are not included in the subtotal. Prices and stock shown are those currently in this prototype.":"Sommige artikelen zijn niet beschikbaar en tellen niet mee in het subtotaal.",
+  "Some items are unavailable and are not included in the subtotal.":"Sommige artikelen zijn niet beschikbaar en tellen niet mee in het subtotaal.",
   "Added to cart":"Toegevoegd aan winkelwagen","Saved to favorites":"Bewaard bij favorieten","Removed from favorites":"Verwijderd uit favorieten",
   "Sold out":"Uitverkocht","sold out":"uitverkocht","· sold out":"· uitverkocht","In stock":"Op voorraad","in stock":"op voorraad",
   "Not available":"Niet beschikbaar","No longer available":"Niet meer beschikbaar","Unknown":"Onbekend",
